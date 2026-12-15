@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.warehouselocationscanner.network.RetrofitClient
+import com.example.warehouselocationscanner.utils.BarcodeParser
 import com.google.gson.JsonElement
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,9 @@ class ItemLookupViewModel(application: Application) : AndroidViewModel(applicati
      * Called by ItemLookupFragment for every DataWedge scan while this tab is visible.
      */
     fun lookup(itemCode: String) {
-        val code = itemCode.trim()
+        // Normalize GS1-128 / Case UPC scans so AIM prefixes (]C1) and FNC1 (0x1D) control bytes
+        // never corrupt the URL path or fail backend UPC matching.
+        val code = BarcodeParser.normalizeItemBarcode(itemCode)
         if (code.isEmpty()) return
 
         lookupJob?.cancel()

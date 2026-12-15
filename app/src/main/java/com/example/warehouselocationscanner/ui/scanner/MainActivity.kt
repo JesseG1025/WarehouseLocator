@@ -23,6 +23,8 @@ import com.example.warehouselocationscanner.R
 import com.example.warehouselocationscanner.ui.ScanConsumer
 import com.example.warehouselocationscanner.ui.ScanFeedback
 import com.example.warehouselocationscanner.ui.lookup.ItemLookupFragment
+import com.example.warehouselocationscanner.ui.diagnostics.DiagnosticFragment
+import com.example.warehouselocationscanner.utils.SharedPrefsManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
 /**
@@ -52,10 +54,11 @@ class MainActivity : AppCompatActivity(), ScanFeedback {
     // Reference to our broadcast receiver instance
     private lateinit var zebraReceiver: ZebraScanReceiver
 
-    // The tab Fragments. Both are kept alive and toggled with show/hide (instead of replace)
+    // The tab Fragments. Kept alive and toggled with show/hide (instead of replace)
     // so switching tabs is instant and each tab keeps its state without re-inflating views.
     private lateinit var scanFragment: Fragment
     private lateinit var lookupFragment: Fragment
+    private var diagnosticFragment: Fragment? = null
     private lateinit var activeFragment: Fragment
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,28 +95,52 @@ class MainActivity : AppCompatActivity(), ScanFeedback {
     }
 
     /**
-     * Adds both tab Fragments once, or re-attaches the existing ones after a configuration
+     * Adds tab Fragments once, or re-attaches the existing ones after a configuration
      * change (the FragmentManager restores them itself, so we look them up by tag).
+     * Enforces role-based visibility: the Diagnostics tab is enabled exclusively for admins.
      */
     private fun setupTabs(savedInstanceState: Bundle?) {
+        val sharedPrefsManager = SharedPrefsManager(this)
+        val isAdmin = sharedPrefsManager.isAdmin()
+
+        val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        // Control tab item visibility based on authenticated role
+        bottomNav.menu.findItem(R.id.nav_diagnostics)?.isVisible = isAdmin
+
         if (savedInstanceState == null) {
             scanFragment = ScanFragment()
             lookupFragment = ItemLookupFragment()
+            if (isAdmin) {
+                diagnosticFragment = DiagnosticFragment()
+            }
+
             supportFragmentManager.commit {
                 add(R.id.fragmentContainer, lookupFragment, TAG_LOOKUP)
                 hide(lookupFragment)
+                if (isAdmin && diagnosticFragment != null) {
+                    add(R.id.fragmentContainer, diagnosticFragment!!, TAG_DIAGNOSTICS)
+                    hide(diagnosticFragment!!)
+                }
                 add(R.id.fragmentContainer, scanFragment, TAG_SCAN)
             }
             activeFragment = scanFragment
         } else {
             scanFragment = supportFragmentManager.findFragmentByTag(TAG_SCAN)!!
             lookupFragment = supportFragmentManager.findFragmentByTag(TAG_LOOKUP)!!
-            activeFragment = if (lookupFragment.isHidden) scanFragment else lookupFragment
+            if (isAdmin) {
+                diagnosticFragment = supportFragmentManager.findFragmentByTag(TAG_DIAGNOSTICS) ?: DiagnosticFragment()
+            }
+            activeFragment = when {
+                !lookupFragment.isHidden -> lookupFragment
+                isAdmin && diagnosticFragment != null && !diagnosticFragment!!.isHidden -> diagnosticFragment!!
+                else -> scanFragment
+            }
         }
 
-        findViewById<BottomNavigationView>(R.id.bottomNav).setOnItemSelectedListener { item ->
+        bottomNav.setOnItemSelectedListener { item ->
             val target = when (item.itemId) {
                 R.id.nav_lookup -> lookupFragment
+                R.id.nav_diagnostics -> diagnosticFragment ?: scanFragment
                 else -> scanFragment
             }
             if (target !== activeFragment) {
@@ -131,7 +158,7 @@ class MainActivity : AppCompatActivity(), ScanFeedback {
 
     private fun handleScan(barcodeData: String) {
         // Route the scan to the visible tab only: on Scan it advances the item -> location
-        // pair, on Lookup it triggers an item lookup.
+        // pair, on Lookup it triggers an item lookup, on Diagnostics it inspects the barcode.
         (activeFragment as? ScanConsumer)?.onScan(barcodeData)
     }
 
@@ -183,6 +210,7 @@ class MainActivity : AppCompatActivity(), ScanFeedback {
     private companion object {
         const val TAG_SCAN = "tab_scan"
         const val TAG_LOOKUP = "tab_lookup"
+        const val TAG_DIAGNOSTICS = "tab_diagnostics"
     }
 }
 

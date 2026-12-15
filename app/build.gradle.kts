@@ -28,8 +28,8 @@ android {
         applicationId = "com.example.warehouselocationscanner"
         minSdk = 26
         targetSdk = 37 // Matched to compileSdk for stability
-        versionCode = 1
-        versionName = "1.2.0"
+        versionCode = 2
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

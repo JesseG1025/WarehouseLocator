@@ -11,6 +11,7 @@
     <!-- Bottom navigation tab labels -->
     <string name="tab_scan">Scan</string>
     <string name="tab_lookup">Lookup</string>
+    <string name="tab_diagnostics">Diagnostics</string>
 
     <!-- Item Lookup tab -->
     <string name="lookup_title">Item Lookup</string>
@@ -20,4 +21,24 @@
     <string name="lookup_server_error">Server Error (%1$d)</string>
     <string name="lookup_network_error">Network Error - %1$s</string>
     <string name="lookup_empty_result">Server returned no details.</string>
+
+    <!-- Diagnostic tab -->
+    <string name="diag_title">Admin Diagnostics</string>
+    <string name="diag_scan_prompt">Scan any barcode to inspect its properties</string>
+    <string name="diag_header_barcode">Barcode Breakdown</string>
+    <string name="diag_header_network">Network &amp; Server Health</string>
+    <string name="diag_header_device">Device &amp; Session</string>
+    <string name="diag_raw_value">Raw Data: %1$s</string>
+    <string name="diag_length">Length: %1$d characters</string>
+    <string name="diag_hex">Hex / Bytes: %1$s</string>
+    <string name="diag_parsed_gs1">GS1-128 Parsed: %1$s</string>
+    <string name="diag_padded_8">8-Digit Padded: %1$s</string>
+    <string name="diag_wifi_ssid">Wi-Fi SSID: %1$s</string>
+    <string name="diag_wifi_rssi">Signal Strength: %1$s dBm (%2$s)</string>
+    <string name="diag_server_endpoint">Server Host: %1$s</string>
+    <string name="diag_server_ping">Ping ADS Database</string>
+    <string name="diag_pinging">Pinging server…</string>
+    <string name="diag_ping_result">ADS Status: %1$s (%2$d ms)</string>
+    <string name="diag_device_model">Model: %1$s</string>
+    <string name="diag_user_role">User: %1$s (Role: %2$s)</string>
 </resources>

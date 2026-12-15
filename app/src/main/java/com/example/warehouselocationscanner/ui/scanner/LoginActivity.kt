@@ -53,11 +53,16 @@ class LoginActivity : AppCompatActivity() {
                         val response = apiService.login(authUrl, request)
 
                         if (response.isSuccessful && response.body() != null) {
-                            val token = response.body()!!.token
+                            val body = response.body()!!
+                            val token = body.token
 
-                            // Save the token using SharedPrefsManager
+                            // Save the token and role using SharedPrefsManager for session persistence and admin checks.
+                            // resolvedRole() checks nested user.role, top-level role/roles/is_admin, and JWT claims.
                             val sharedPrefsManager = com.example.warehouselocationscanner.utils.SharedPrefsManager(this@LoginActivity)
+                            val resolvedRole = body.resolvedRole()
+                            android.util.Log.d("LoginActivity", "Login succeeded for $sanitizedName; resolvedRole=$resolvedRole")
                             sharedPrefsManager.saveToken(token)
+                            sharedPrefsManager.saveUserRole(resolvedRole)
 
                             withContext(Dispatchers.Main) {
                                 val intent = Intent(this@LoginActivity, MainActivity::class.java)

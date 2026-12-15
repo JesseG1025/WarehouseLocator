@@ -34,4 +34,11 @@ interface ApiService {
      */
     @GET("api/wms/item_lookup/{item_code}")
     suspend fun lookupItem(@Path("item_code") itemCode: String): Response<JsonElement>
+
+    /**
+     * Pings the server and verifies the Advantage Database Server (ADS) ODBC connection.
+     * Used by the diagnostic tool to display connection status and measure network round-trip latency.
+     */
+    @GET("api/wms/ping")
+    suspend fun pingDb(): Response<JsonElement>
 }

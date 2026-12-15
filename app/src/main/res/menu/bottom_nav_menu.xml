@@ -11,4 +11,9 @@
         android:id="@+id/nav_lookup"
         android:icon="@drawable/ic_search"
         android:title="@string/tab_lookup" />
+    <!-- Admin-only diagnostic scan and hardware/network inspector -->
+    <item
+        android:id="@+id/nav_diagnostics"
+        android:icon="@drawable/ic_diagnostics"
+        android:title="@string/tab_diagnostics" />
 </menu>

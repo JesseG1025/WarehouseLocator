@@ -27,6 +27,8 @@ class SharedPrefsManager(context: Context) {
     companion object {
         private const val PREF_NAME = "scanner_prefs"
         private const val KEY_TOKEN = "auth_token"
+        // Key for storing the authenticated user's role string (e.g. "admin,ordertaker,salesperson")
+        private const val KEY_USER_ROLE = "user_role"
     }
 
     /**
@@ -44,9 +46,40 @@ class SharedPrefsManager(context: Context) {
     }
 
     /**
-     * Clears the authentication token (e.g., on logout).
+     * Saves the authenticated user's role string.
+     */
+    fun saveUserRole(role: String?) {
+        prefs.edit().putString(KEY_USER_ROLE, role).apply()
+    }
+
+    /**
+     * Retrieves the authenticated user's role string.
+     */
+    fun getUserRole(): String? {
+        return prefs.getString(KEY_USER_ROLE, null)
+    }
+
+    /**
+     * Checks if the currently authenticated user possesses admin privileges.
+     * Roles in the database can be comma-separated (e.g., "admin,ordertaker,salesperson").
+     * Also accepts "administrator" and semicolon/whitespace delimiters to avoid false negatives.
+     */
+    fun isAdmin(): Boolean {
+        val role = getUserRole() ?: return false
+        return role.split(",", ";", "|").any { token ->
+            val normalized = token.trim()
+            normalized.equals("admin", ignoreCase = true) ||
+                normalized.equals("administrator", ignoreCase = true)
+        }
+    }
+
+    /**
+     * Clears the authentication token and stored user role (e.g., on logout).
      */
     fun clearToken() {
-        prefs.edit().remove(KEY_TOKEN).apply()
+        prefs.edit()
+            .remove(KEY_TOKEN)
+            .remove(KEY_USER_ROLE)
+            .apply()
     }
 }

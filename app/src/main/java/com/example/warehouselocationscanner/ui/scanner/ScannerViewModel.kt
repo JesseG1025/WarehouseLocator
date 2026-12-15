@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.warehouselocationscanner.network.LocationUpdateRequest
 import com.example.warehouselocationscanner.network.RetrofitClient
+import com.example.warehouselocationscanner.utils.BarcodeParser
+import com.example.warehouselocationscanner.utils.ErrorMessageHelper
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -42,17 +44,20 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
         _uiState.update { currentState ->
 
             // STEP 1: Source is empty. Assign this barcode to the Source field.
+            // Normalize GS1-128 / Case UPC scans (strip AIM prefix, 0x1D control chars, extract 14-digit GTIN).
             if (currentState.sourceBarcode == null) {
+                val normalizedItem = BarcodeParser.normalizeItemBarcode(barcode)
                 currentState.copy(
-                    sourceBarcode = barcode,
+                    sourceBarcode = normalizedItem,
                     statusMessage = "Item scanned. Now scan location.",
                     isError = false
                 )
             }
             // STEP 2: Source is full, but Destination is empty. Assign to Destination.
             else if (currentState.destinationBarcode == null) {
+                val normalizedLocation = BarcodeParser.normalizeLocationBarcode(barcode)
                 currentState.copy(
-                    destinationBarcode = barcode,
+                    destinationBarcode = normalizedLocation,
                     statusMessage = "Match ready to process.",
                     isError = false
                 )
@@ -106,9 +111,11 @@ class ScannerViewModel(application: Application) : AndroidViewModel(application)
                     _feedback.tryEmit(false)
                 }
                 !response.isSuccessful -> {
+                    // Surface the backend's JSON error message (e.g. "Item X not found") alongside the HTTP code.
+                    val detail = ErrorMessageHelper.getFriendlyApiErrorMessage(response)
                     _uiState.update {
                         it.copy(
-                            statusMessage = "Status: Server Error (${response.code()})",
+                            statusMessage = "Status: Error (${response.code()}) - $detail",
                             isLoading = false,
                             isError = true
                         )
