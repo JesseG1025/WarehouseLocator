@@ -12,6 +12,8 @@ if (localPropertiesFile.exists()){
     localProperties.load(localPropertiesFile.inputStream())
 }
 val serverIp = localProperties.getProperty("SERVER_IP") ?: "127.0.0.1"
+// Secondary IP for the dedicated authentication server (/api/login); falls back to SERVER_IP if unset.
+val authServerIp = localProperties.getProperty("SERVER_IP2") ?: serverIp
 
 // 3. Android configuration
 android {
@@ -28,13 +30,14 @@ android {
         applicationId = "com.example.warehouselocationscanner"
         minSdk = 26
         targetSdk = 37 // Matched to compileSdk for stability
-        versionCode = 2
-        versionName = "1.3.0"
+        versionCode = 3
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Secure variable injection
         buildConfigField("String", "SERVER_IP", "\"$serverIp\"")
+        buildConfigField("String", "AUTH_SERVER_IP", "\"$authServerIp\"")
     }
 
     buildTypes {

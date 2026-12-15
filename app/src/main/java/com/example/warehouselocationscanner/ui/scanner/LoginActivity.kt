@@ -47,9 +47,9 @@ class LoginActivity : AppCompatActivity() {
                         )
                         val apiService = com.example.warehouselocationscanner.network.RetrofitClient.getApiService(this@LoginActivity)
 
-                        // Dynamically route this specific request to the main Flask server using BuildConfig.SERVER_IP
-                        // never hardcoding IP addresses per developer security guidelines.
-                        val authUrl = "http://${BuildConfig.SERVER_IP}:5000/api/login"
+                        // Dynamically route this specific request to the main Flask auth server using BuildConfig.AUTH_SERVER_IP
+                        // (sourced from SERVER_IP2 in local.properties), never hardcoding IP addresses per developer security guidelines.
+                        val authUrl = "http://${BuildConfig.AUTH_SERVER_IP}:5000/api/login"
                         val response = apiService.login(authUrl, request)
 
                         if (response.isSuccessful && response.body() != null) {

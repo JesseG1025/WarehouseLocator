@@ -53,11 +53,12 @@ Configure a DataWedge profile on the Zebra TC22 with the following settings:
 
 ## Installation & Setup
 
-To clone and compile this project locally, add your internal server IP to `local.properties` (excluded from version control):
+To clone and compile this project locally, add your internal server IPs to `local.properties` (excluded from version control):
 ```properties
-SERVER_IP=192.168.1.X
+SERVER_IP=192.168.1.X    # Operations / WMS gateway (/scanner/location_update, /api/wms/*)
+SERVER_IP2=192.168.1.Y   # Authentication server (/api/login)
 ```
-This is injected at build time as `BuildConfig.SERVER_IP`.
+These are injected at build time as `BuildConfig.SERVER_IP` and `BuildConfig.AUTH_SERVER_IP`.
 
 ### Build Commands
 * **Compile Debug APK:** `./gradlew assembleDebug`
